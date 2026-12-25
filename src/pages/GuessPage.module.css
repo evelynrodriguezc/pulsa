@@ -1,0 +1,40 @@
+.right {
+  color: var(--up);
+  font-size: 1.2rem;
+}
+
+.wrong {
+  color: var(--down);
+  font-size: 1.2rem;
+}
+
+.statsTitle {
+  font-size: 1rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.reset {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  padding: 8px 12px;
+  min-height: 36px;
+}
