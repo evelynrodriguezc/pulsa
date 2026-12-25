@@ -30,8 +30,14 @@ npm run build      # typecheck + production build
 
 ## Data
 
-Charts use curated historical datasets committed under `src/data/datasets/`. Each dataset records
-its source and license in `src/data/index.ts`. Only data licensed for public redistribution is used.
+The "What's next?" mode uses real forex history from the
+[European Central Bank euro reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html)
+(EUR/USD, EUR/GBP, EUR/JPY, and USD/JPY crossed from them), reused under the
+[ECB terms](https://www.ecb.europa.eu/home/disclaimer/html/index.en.html). The data is modified:
+weekly candles are built from daily reference rates, so wicks are narrower than real market candles.
+
+Regenerate with `npm run data:ecb`. Output is committed under `src/data/datasets/`; the app never
+fetches data at runtime. Lesson charts are illustrative shapes generated in code.
 
 ## License
 

@@ -77,7 +77,7 @@ describe('What next game', () => {
     window.location.hash = '#/guess'
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: /Up/ }))
+    await user.click(await screen.findByRole('button', { name: /Up/ }))
     const status = await screen.findByRole('status')
     expect(within(status).getByText(/Correct!|Wrong/)).toBeInTheDocument()
     expect(within(status).getByText(/Price moved/)).toBeInTheDocument()

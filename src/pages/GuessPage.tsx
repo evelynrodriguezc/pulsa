@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Chart, type ChartLine, type ChartMarker } from '../components/Chart'
 import { datasets } from '../data'
+import type { Dataset } from '../data/types'
 import { isCorrect, pickRound, type Direction, type Round } from '../game/rounds'
 import { recordGuess, resetGuessStats } from '../storage/progress'
 import { useProgress } from '../storage/ProgressContext'
@@ -11,10 +12,21 @@ const HORIZON = 10
 
 type Phase = 'guessing' | 'revealing' | 'done'
 
-function newRound(rand: () => number): Round | null {
-  const ds = datasets[Math.floor(rand() * datasets.length)]
-  return pickRound(ds.candles, rand, { contextLength: 60, horizon: HORIZON })
+interface GameRound extends Round {
+  dataset: Dataset
 }
+
+function newRound(rand: () => number): GameRound | null {
+  const dataset = datasets[Math.floor(rand() * datasets.length)]
+  const round = pickRound(dataset.candles, rand, { contextLength: 60, horizon: HORIZON })
+  return round && { ...round, dataset }
+}
+
+const monthYear = new Intl.DateTimeFormat('en', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 
 export interface GuessPageProps {
   /** Delay between revealed candles in ms. 0 reveals at once (tests, reduced motion). */
@@ -24,7 +36,7 @@ export interface GuessPageProps {
 
 export function GuessPage({ revealMs, rand = Math.random }: GuessPageProps) {
   const { progress, update } = useProgress()
-  const [round, setRound] = useState<Round | null>(() => newRound(rand))
+  const [round, setRound] = useState<GameRound | null>(() => newRound(rand))
   const [guess, setGuess] = useState<Direction | null>(null)
   const [shown, setShown] = useState(0)
 
@@ -89,6 +101,8 @@ export function GuessPage({ revealMs, rand = Math.random }: GuessPageProps) {
         markers={markers}
         lines={lines}
         rightOffset={phase === 'guessing' ? HORIZON + 2 : 2}
+        precision={round.dataset.precision}
+        hideTime={phase !== 'done'}
         ariaLabel={t.guess.chartLabel}
       />
 
@@ -115,6 +129,12 @@ export function GuessPage({ revealMs, rand = Math.random }: GuessPageProps) {
               {right ? t.guess.correct : t.guess.wrong}
             </strong>
             <p>{t.guess.moved(pct)}</p>
+            <p className="muted">
+              {t.guess.revealed(
+                round.dataset.label,
+                monthYear.format(new Date(round.visible[round.visible.length - 1].time * 1000)),
+              )}
+            </p>
           </div>
           <button type="button" className="btn btn-primary" onClick={next}>
             {t.guess.next}

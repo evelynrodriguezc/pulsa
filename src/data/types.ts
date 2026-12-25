@@ -12,8 +12,11 @@ export interface DatasetMeta {
   /** Human label, e.g. "BTC/USD daily". */
   label: string
   market: 'crypto' | 'forex' | 'index' | 'synthetic'
-  timeframe: '1h' | '4h' | '1d'
+  timeframe: '1h' | '4h' | '1d' | '1w'
+  /** Decimals shown on the price axis. */
+  precision: number
   source: string
+  sourceUrl?: string
   license: string
 }
 

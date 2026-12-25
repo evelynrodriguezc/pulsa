@@ -37,6 +37,10 @@ export interface ChartProps {
   /** Extra empty slots kept on the right, e.g. to hint at hidden future candles. */
   rightOffset?: number
   height?: number
+  /** Decimals on the price axis. */
+  precision?: number
+  /** Hide the time axis, e.g. so dates do not give away the answer. */
+  hideTime?: boolean
   ariaLabel: string
 }
 
@@ -61,6 +65,8 @@ const palette = {
 
 export function Chart({
   candles,
+  precision = 2,
+  hideTime = false,
   markers = [],
   lines = [],
   rightOffset = 4,
@@ -113,6 +119,17 @@ export function Chart({
       wickDownColor: colors.down,
     })
   }, [colors])
+
+  useEffect(() => {
+    chartRef.current?.timeScale().applyOptions({ visible: !hideTime })
+  }, [hideTime])
+
+  // Price format.
+  useEffect(() => {
+    seriesRef.current?.applyOptions({
+      priceFormat: { type: 'price', precision, minMove: 1 / 10 ** precision },
+    })
+  }, [precision])
 
   // Data.
   useEffect(() => {

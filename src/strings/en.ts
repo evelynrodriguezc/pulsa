@@ -28,13 +28,15 @@ export const en = {
   },
   guess: {
     title: "What's next?",
-    prompt: (n: number) => `Where will price be after the next ${n} candles?`,
+    prompt: (n: number) =>
+      `Real market, name hidden. Where will price be after the next ${n} candles?`,
     up: 'Up',
     down: 'Down',
     revealing: 'Revealing…',
     correct: 'Correct!',
     wrong: 'Wrong',
     moved: (pct: string) => `Price moved ${pct}.`,
+    revealed: (market: string, date: string) => `This was ${market}, ${date}.`,
     next: 'Next chart',
     stats: 'Your stats',
     played: 'Played',
