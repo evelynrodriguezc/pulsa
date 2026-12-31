@@ -1,7 +1,8 @@
 /** All UI copy. Add `es.ts` with the same shape to translate. Lesson content lives in src/lessons. */
 export const en = {
   appName: 'Pulsa',
-  tagline: 'Learn to read trading charts, one candle at a time.',
+  homeTitle: 'Learn to read charts',
+  tagline: 'Short lessons on real-looking charts, then test yourself on real market history.',
   nav: { home: 'Home', guess: "What's next?", about: 'About' },
   home: {
     lessonsTitle: 'Lessons',
@@ -22,7 +23,8 @@ export const en = {
     correct: 'Correct',
     wrong: 'Not quite',
     finish: 'Finish lesson',
-    retry: 'Try again',
+    tryOther: 'Look at the chart again and pick another answer.',
+    reviewLesson: 'Review lesson',
     notFound: 'Lesson not found.',
     backHome: 'Back to lessons',
   },
@@ -35,7 +37,8 @@ export const en = {
     revealing: 'Revealing…',
     correct: 'Correct!',
     wrong: 'Wrong',
-    moved: (pct: string) => `Price moved ${pct}.`,
+    result: (guess: string, pct: string, up: boolean) =>
+      `You said ${guess}. Price ${up ? 'rose' : 'fell'} ${pct} over the next 10 candles.`,
     revealed: (market: string, date: string) => `This was ${market}, ${date}.`,
     next: 'Next chart',
     stats: 'Your stats',
@@ -46,7 +49,7 @@ export const en = {
     reset: 'Reset stats',
     noRound: 'No chart available right now.',
     chartLabel: 'Candlestick chart, last candles hidden',
-    cut: 'You are here',
+    cut: 'Now',
   },
   disclaimer: {
     short: 'Educational tool. Not financial advice.',

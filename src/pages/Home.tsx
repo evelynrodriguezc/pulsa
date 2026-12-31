@@ -12,7 +12,7 @@ export function Home() {
   return (
     <div className="stack">
       <section>
-        <h1>{t.appName}</h1>
+        <h1>{t.homeTitle}</h1>
         <p className="muted">{t.tagline}</p>
       </section>
 

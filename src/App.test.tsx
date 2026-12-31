@@ -27,7 +27,9 @@ describe('App', () => {
   test('home lists lessons and the disclaimer footer', () => {
     acceptDisclaimer()
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Pulsa' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Learn to read charts' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('Candle anatomy')).toBeInTheDocument()
     expect(screen.getByText('0 of 4 lessons done')).toBeInTheDocument()
     expect(screen.getByText('Educational tool. Not financial advice.')).toBeInTheDocument()
@@ -45,16 +47,40 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Quiz' }))
 
     const { quiz } = candleAnatomy
-    const wrongIndex = quiz.answer === 0 ? 1 : 0
-    await user.click(screen.getByRole('button', { name: quiz.options[wrongIndex] }))
+    const wrong = quiz.options.map((_, i) => i).filter((i) => i !== quiz.answer)
+    await user.click(screen.getByRole('button', { name: quiz.options[wrong[0]] }))
     expect(screen.getByText('Not quite')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    // First miss must not give away the answer.
+    expect(screen.getByRole('button', { name: quiz.options[quiz.answer] })).not.toHaveAttribute(
+      'data-state',
+    )
+    expect(screen.queryByRole('button', { name: 'Finish lesson' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: quiz.options[quiz.answer] }))
-    expect(screen.getByText('Correct')).toBeInTheDocument()
+    expect(screen.getByText(quiz.explanation)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Finish lesson' }))
 
     expect(screen.getByText('1 of 4 lessons done')).toBeInTheDocument()
     expect(loadProgress().completedLessons).toEqual(['candle-anatomy'])
+  })
+
+  test('two misses reveal the answer', async () => {
+    acceptDisclaimer()
+    const user = userEvent.setup()
+    window.location.hash = '#/lesson/candle-anatomy'
+    render(<App />)
+    for (let i = 0; i < candleAnatomy.steps.length - 1; i++) {
+      await user.click(screen.getByRole('button', { name: 'Next' }))
+    }
+    await user.click(screen.getByRole('button', { name: 'Quiz' }))
+    const { quiz } = candleAnatomy
+    const wrong = quiz.options.map((_, i) => i).filter((i) => i !== quiz.answer)
+    await user.click(screen.getByRole('button', { name: quiz.options[wrong[0]] }))
+    await user.click(screen.getByRole('button', { name: quiz.options[wrong[1]] }))
+    expect(screen.getByRole('button', { name: quiz.options[quiz.answer] })).toHaveAttribute(
+      'data-state',
+      'right',
+    )
+    expect(screen.getByText(quiz.explanation)).toBeInTheDocument()
   })
 
   test('unknown lesson shows a message', () => {
@@ -80,7 +106,7 @@ describe('What next game', () => {
     await user.click(await screen.findByRole('button', { name: /Up/ }))
     const status = await screen.findByRole('status')
     expect(within(status).getByText(/Correct!|Wrong/)).toBeInTheDocument()
-    expect(within(status).getByText(/Price moved/)).toBeInTheDocument()
+    expect(within(status).getByText(/You said Up\. Price (rose|fell)/)).toBeInTheDocument()
     expect(loadProgress().guess.played).toBe(1)
 
     await user.click(screen.getByRole('button', { name: 'Next chart' }))

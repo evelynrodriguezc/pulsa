@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Chart } from '../components/Chart'
 import { getLesson } from '../lessons'
@@ -25,16 +25,24 @@ export function LessonPage() {
 
 function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const [index, setIndex] = useState(0)
-  const [choice, setChoice] = useState<number | null>(null)
+  // Options picked so far in the quiz, in order.
+  const [tried, setTried] = useState<number[]>([])
   const { update } = useProgress()
   const navigate = useNavigate()
   const total = lesson.steps.length
   const inQuiz = index === total
 
+  // New step or quiz: start at the top, otherwise mobile users land mid-page.
+  useEffect(() => {
+    window.scrollTo?.({ top: 0 })
+  }, [index])
+
   if (inQuiz) {
     const { quiz } = lesson
-    const answered = choice !== null
-    const right = choice === quiz.answer
+    const solved = tried.includes(quiz.answer)
+    const wrongCount = tried.filter((i) => i !== quiz.answer).length
+    // The right answer is only shown once solved or after two misses, so a retry is a real retry.
+    const revealed = solved || wrongCount >= 2
     return (
       <article className="stack" aria-labelledby="quiz-title">
         <header>
@@ -50,34 +58,35 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
         <p className={styles.text}>{quiz.question}</p>
         <div className={styles.options} role="group" aria-label={quiz.question}>
           {quiz.options.map((opt, i) => {
-            const state = !answered
-              ? undefined
-              : i === quiz.answer
-                ? 'right'
-                : i === choice
-                  ? 'wrong'
-                  : undefined
+            const state =
+              revealed && i === quiz.answer ? 'right' : tried.includes(i) ? 'wrong' : undefined
             return (
               <button
                 key={opt}
                 type="button"
                 className={`btn ${styles.option}`}
                 data-state={state}
-                disabled={answered}
-                aria-pressed={choice === i}
-                onClick={() => setChoice(i)}
+                disabled={revealed || tried.includes(i)}
+                aria-pressed={tried.includes(i)}
+                onClick={() => setTried([...tried, i])}
               >
                 {opt}
               </button>
             )
           })}
         </div>
-        {answered && (
+        {revealed && (
           <div className="card" role="status">
-            <strong className={right ? styles.right : styles.wrong}>
-              {right ? t.lesson.correct : t.lesson.wrong}
+            <strong className={solved ? styles.right : styles.wrong}>
+              {solved ? t.lesson.correct : t.lesson.wrong}
             </strong>
             <p>{quiz.explanation}</p>
+          </div>
+        )}
+        {!revealed && wrongCount === 1 && (
+          <div className="card" role="status">
+            <strong className={styles.wrong}>{t.lesson.wrong}</strong>
+            <p>{t.lesson.tryOther}</p>
           </div>
         )}
         <div className="row">
@@ -85,18 +94,13 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
             type="button"
             className="btn"
             onClick={() => {
-              setChoice(null)
-              setIndex(total - 1)
+              setTried([])
+              setIndex(0)
             }}
           >
-            {t.lesson.back}
+            {t.lesson.reviewLesson}
           </button>
-          {answered && !right && (
-            <button type="button" className="btn" onClick={() => setChoice(null)}>
-              {t.lesson.retry}
-            </button>
-          )}
-          {answered && right && (
+          {revealed && (
             <button
               type="button"
               className="btn btn-primary btn-grow"

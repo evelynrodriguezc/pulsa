@@ -79,7 +79,12 @@ export function GuessPage({ revealMs, rand = Math.random }: GuessPageProps) {
     return {
       candles: [...round.visible, ...round.hidden.slice(0, shown)],
       markers: [
-        { time: last.time, position: 'aboveBar', shape: 'arrowDown', text: t.guess.cut },
+        {
+          time: last.time,
+          position: 'aboveBar',
+          shape: 'arrowDown',
+          text: shown === 0 ? t.guess.cut : undefined,
+        },
       ] as ChartMarker[],
       lines: [{ price: last.close, label: '' }] as ChartLine[],
     }
@@ -91,7 +96,7 @@ export function GuessPage({ revealMs, rand = Math.random }: GuessPageProps) {
   if (!round) return <p>{t.guess.noRound}</p>
 
   const right = guess !== null && isCorrect(round, guess)
-  const pct = `${round.change >= 0 ? '+' : ''}${(round.change * 100).toFixed(1)}%`
+  const pct = `${Math.abs(round.change * 100).toFixed(1)}%`
 
   return (
     <div className="stack">
@@ -103,6 +108,7 @@ export function GuessPage({ revealMs, rand = Math.random }: GuessPageProps) {
         rightOffset={phase === 'guessing' ? HORIZON + 2 : 2}
         precision={round.dataset.precision}
         hideTime={phase !== 'done'}
+        highlightFrom={guess === null ? undefined : round.hidden[0].time}
         ariaLabel={t.guess.chartLabel}
       />
 
@@ -128,7 +134,9 @@ export function GuessPage({ revealMs, rand = Math.random }: GuessPageProps) {
             <strong className={right ? styles.right : styles.wrong}>
               {right ? t.guess.correct : t.guess.wrong}
             </strong>
-            <p>{t.guess.moved(pct)}</p>
+            <p>
+              {t.guess.result(guess === 'up' ? t.guess.up : t.guess.down, pct, round.change >= 0)}
+            </p>
             <p className="muted">
               {t.guess.revealed(
                 round.dataset.label,

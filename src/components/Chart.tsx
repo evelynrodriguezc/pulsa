@@ -41,6 +41,8 @@ export interface ChartProps {
   precision?: number
   /** Hide the time axis, e.g. so dates do not give away the answer. */
   hideTime?: boolean
+  /** Candles before this time are dimmed, so newer candles stand out. */
+  highlightFrom?: number
   ariaLabel: string
 }
 
@@ -65,12 +67,13 @@ const palette = {
 
 export function Chart({
   candles,
-  precision = 2,
+  precision = 0,
   hideTime = false,
+  highlightFrom,
   markers = [],
   lines = [],
-  rightOffset = 4,
-  height = 320,
+  rightOffset = 1,
+  height,
   ariaLabel,
 }: ChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -86,6 +89,8 @@ export function Chart({
     if (!el) return
     const chart = createChart(el, {
       autoSize: true,
+      // Attribution is shown as a text link in the footer and About page instead.
+      layout: { attributionLogo: false },
       handleScale: { axisPressedMouseMove: true },
       timeScale: { borderVisible: false },
       rightPriceScale: { borderVisible: false },
@@ -136,10 +141,19 @@ export function Chart({
     const chart = chartRef.current
     const series = seriesRef.current
     if (!chart || !series) return
-    series.setData(candles.map((c) => ({ ...c, time: c.time as UTCTimestamp })))
+    const dimUp = withAlpha(colors.up, 0.35)
+    const dimDown = withAlpha(colors.down, 0.35)
+    series.setData(
+      candles.map((c) => {
+        const point = { ...c, time: c.time as UTCTimestamp }
+        if (highlightFrom === undefined || c.time >= highlightFrom) return point
+        const color = c.close >= c.open ? dimUp : dimDown
+        return { ...point, color, wickColor: color }
+      }),
+    )
     chart.timeScale().applyOptions({ rightOffset })
     chart.timeScale().fitContent()
-  }, [candles, rightOffset])
+  }, [candles, rightOffset, highlightFrom, colors])
 
   // Markers.
   useEffect(() => {
@@ -177,9 +191,14 @@ export function Chart({
     <div
       ref={containerRef}
       className={styles.chart}
-      style={{ height }}
+      style={height ? { height } : undefined}
       role="img"
       aria-label={ariaLabel}
     />
   )
+}
+
+function withAlpha(hex: string, alpha: number): string {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
 }

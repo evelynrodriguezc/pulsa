@@ -1,5 +1,7 @@
 .chart {
   width: 100%;
+  /* Taller on wide screens so trends are not flattened. */
+  height: clamp(260px, 52vw, 440px);
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border);
