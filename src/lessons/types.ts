@@ -1,32 +1,41 @@
 import type { ChartLine, ChartMarker } from '../components/Chart'
 import type { Candle } from '../data/types'
+import type { Loc } from '../strings/locale'
+
+export type LessonMarker = Omit<ChartMarker, 'text'> & { text?: Loc }
+export type LessonLine = Omit<ChartLine, 'label'> & { label?: Loc }
 
 export interface LessonChart {
   candles: Candle[]
-  markers?: ChartMarker[]
-  lines?: ChartLine[]
+  markers?: LessonMarker[]
+  lines?: LessonLine[]
 }
 
 export interface LessonStep {
-  title: string
-  body: string
+  title: Loc
+  body: Loc
   chart: LessonChart
 }
 
 export interface Quiz {
-  question: string
+  question: Loc
   chart: LessonChart
-  options: string[]
+  options: Loc[]
   answer: number
-  explanation: string
+  explanation: Loc
 }
 
 export interface Lesson {
   id: string
-  title: string
-  summary: string
+  title: Loc
+  summary: Loc
   steps: LessonStep[]
   quiz: Quiz
+}
+
+/** Bilingual text helper: L('English', 'Español'). */
+export function L(en: string, es: string): Loc {
+  return { en, es }
 }
 
 /** Time of the i-th candle, for placing markers. */

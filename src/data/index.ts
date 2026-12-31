@@ -19,13 +19,13 @@ const ecb = {
 } as const
 
 export const datasets: Dataset[] = [
-  { ...ecb, id: 'eurusd-1w', label: 'EUR/USD weekly', precision: 4, candles: eurusd as Candle[] },
-  { ...ecb, id: 'eurgbp-1w', label: 'EUR/GBP weekly', precision: 4, candles: eurgbp as Candle[] },
-  { ...ecb, id: 'eurjpy-1w', label: 'EUR/JPY weekly', precision: 2, candles: eurjpy as Candle[] },
+  { ...ecb, id: 'eurusd-1w', label: 'EUR/USD', precision: 4, candles: eurusd as Candle[] },
+  { ...ecb, id: 'eurgbp-1w', label: 'EUR/GBP', precision: 4, candles: eurgbp as Candle[] },
+  { ...ecb, id: 'eurjpy-1w', label: 'EUR/JPY', precision: 2, candles: eurjpy as Candle[] },
   {
     ...ecb,
     id: 'usdjpy-1w',
-    label: 'USD/JPY weekly',
+    label: 'USD/JPY',
     precision: 2,
     source: `${ecb.source} USD/JPY crossed from EUR/JPY and EUR/USD.`,
     candles: usdjpy as Candle[],

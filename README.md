@@ -10,6 +10,7 @@ historical charts and a "What's next?" mode where you guess the next move before
 1. Short interactive lessons: candle anatomy, trends, support and resistance, basic patterns.
 2. "What's next?" mode: the chart stops, you guess up or down, the real outcome is revealed.
 3. Progress saved on your device (localStorage). No accounts, no server, no live data.
+4. English and Spanish, picked from the device language and switchable from the header.
 
 Out of v1: prop firm rules, risk calculator, simulated trading, live data, accounts.
 

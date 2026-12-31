@@ -48,15 +48,15 @@ describe('App', () => {
 
     const { quiz } = candleAnatomy
     const wrong = quiz.options.map((_, i) => i).filter((i) => i !== quiz.answer)
-    await user.click(screen.getByRole('button', { name: quiz.options[wrong[0]] }))
+    await user.click(screen.getByRole('button', { name: quiz.options[wrong[0]].en }))
     expect(screen.getByText('Not quite')).toBeInTheDocument()
     // First miss must not give away the answer.
-    expect(screen.getByRole('button', { name: quiz.options[quiz.answer] })).not.toHaveAttribute(
+    expect(screen.getByRole('button', { name: quiz.options[quiz.answer].en })).not.toHaveAttribute(
       'data-state',
     )
     expect(screen.queryByRole('button', { name: 'Finish lesson' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: quiz.options[quiz.answer] }))
-    expect(screen.getByText(quiz.explanation)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: quiz.options[quiz.answer].en }))
+    expect(screen.getByText(quiz.explanation.en)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Finish lesson' }))
 
     expect(screen.getByText('1 of 4 lessons done')).toBeInTheDocument()
@@ -74,13 +74,13 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Quiz' }))
     const { quiz } = candleAnatomy
     const wrong = quiz.options.map((_, i) => i).filter((i) => i !== quiz.answer)
-    await user.click(screen.getByRole('button', { name: quiz.options[wrong[0]] }))
-    await user.click(screen.getByRole('button', { name: quiz.options[wrong[1]] }))
-    expect(screen.getByRole('button', { name: quiz.options[quiz.answer] })).toHaveAttribute(
+    await user.click(screen.getByRole('button', { name: quiz.options[wrong[0]].en }))
+    await user.click(screen.getByRole('button', { name: quiz.options[wrong[1]].en }))
+    expect(screen.getByRole('button', { name: quiz.options[quiz.answer].en })).toHaveAttribute(
       'data-state',
       'right',
     )
-    expect(screen.getByText(quiz.explanation)).toBeInTheDocument()
+    expect(screen.getByText(quiz.explanation.en)).toBeInTheDocument()
   })
 
   test('unknown lesson shows a message', () => {
@@ -111,5 +111,22 @@ describe('What next game', () => {
 
     await user.click(screen.getByRole('button', { name: 'Next chart' }))
     expect(screen.getByRole('button', { name: /Down/ })).toBeInTheDocument()
+  })
+})
+
+describe('Language', () => {
+  test('switches to Spanish and remembers it', async () => {
+    acceptDisclaimer()
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Cambiar a español' }))
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Aprende a leer gráficos' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Anatomía de una vela')).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('es')
+    unmount()
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'Switch to English' })).toBeInTheDocument()
   })
 })

@@ -2,13 +2,26 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Chart } from '../components/Chart'
 import { getLesson } from '../lessons'
-import type { Lesson } from '../lessons/types'
+import type { Lesson, LessonChart } from '../lessons/types'
+import type { ChartLine, ChartMarker } from '../components/Chart'
 import { completeLesson } from '../storage/progress'
 import { useProgress } from '../storage/ProgressContext'
-import { t } from '../strings'
+import { useLocale, type Loc } from '../strings'
 import styles from './LessonPage.module.css'
 
+function localizeChart(chart: LessonChart, tr: (x: Loc) => string) {
+  return {
+    candles: chart.candles,
+    markers: chart.markers?.map((m): ChartMarker => ({
+      ...m,
+      text: m.text ? tr(m.text) : undefined,
+    })),
+    lines: chart.lines?.map((l): ChartLine => ({ ...l, label: l.label ? tr(l.label) : undefined })),
+  }
+}
+
 export function LessonPage() {
+  const { t } = useLocale()
   const { id = '' } = useParams()
   const lesson = getLesson(id)
   if (!lesson) {
@@ -28,6 +41,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   // Options picked so far in the quiz, in order.
   const [tried, setTried] = useState<number[]>([])
   const { update } = useProgress()
+  const { t, tr } = useLocale()
   const navigate = useNavigate()
   const total = lesson.steps.length
   const inQuiz = index === total
@@ -46,23 +60,18 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
     return (
       <article className="stack" aria-labelledby="quiz-title">
         <header>
-          <p className="muted">{lesson.title}</p>
+          <p className="muted">{tr(lesson.title)}</p>
           <h1 id="quiz-title">{t.lesson.quizTitle}</h1>
         </header>
-        <Chart
-          candles={quiz.chart.candles}
-          markers={quiz.chart.markers}
-          lines={quiz.chart.lines}
-          ariaLabel={quiz.question}
-        />
-        <p className={styles.text}>{quiz.question}</p>
-        <div className={styles.options} role="group" aria-label={quiz.question}>
+        <Chart {...localizeChart(quiz.chart, tr)} ariaLabel={tr(quiz.question)} />
+        <p className={styles.text}>{tr(quiz.question)}</p>
+        <div className={styles.options} role="group" aria-label={tr(quiz.question)}>
           {quiz.options.map((opt, i) => {
             const state =
               revealed && i === quiz.answer ? 'right' : tried.includes(i) ? 'wrong' : undefined
             return (
               <button
-                key={opt}
+                key={opt.en}
                 type="button"
                 className={`btn ${styles.option}`}
                 data-state={state}
@@ -70,7 +79,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 aria-pressed={tried.includes(i)}
                 onClick={() => setTried([...tried, i])}
               >
-                {opt}
+                {tr(opt)}
               </button>
             )
           })}
@@ -80,7 +89,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
             <strong className={solved ? styles.right : styles.wrong}>
               {solved ? t.lesson.correct : t.lesson.wrong}
             </strong>
-            <p>{quiz.explanation}</p>
+            <p>{tr(quiz.explanation)}</p>
           </div>
         )}
         {!revealed && wrongCount === 1 && (
@@ -122,20 +131,15 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
     <article className="stack" aria-labelledby="step-title">
       <header>
         <p className="muted">
-          {lesson.title} · {t.lesson.step(index + 1, total)}
+          {tr(lesson.title)} · {t.lesson.step(index + 1, total)}
         </p>
         <div className={styles.bar} aria-hidden="true">
           <div style={{ width: `${((index + 1) / (total + 1)) * 100}%` }} />
         </div>
-        <h1 id="step-title">{step.title}</h1>
+        <h1 id="step-title">{tr(step.title)}</h1>
       </header>
-      <Chart
-        candles={step.chart.candles}
-        markers={step.chart.markers}
-        lines={step.chart.lines}
-        ariaLabel={step.title}
-      />
-      <p className={styles.text}>{step.body}</p>
+      <Chart {...localizeChart(step.chart, tr)} ariaLabel={tr(step.title)} />
+      <p className={styles.text}>{tr(step.body)}</p>
       <div className="row">
         <button
           type="button"

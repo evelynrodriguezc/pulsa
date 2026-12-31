@@ -5,7 +5,7 @@ import type { Dataset } from '../data/types'
 import { isCorrect, pickRound, type Direction, type Round } from '../game/rounds'
 import { recordGuess, resetGuessStats } from '../storage/progress'
 import { useProgress } from '../storage/ProgressContext'
-import { t } from '../strings'
+import { useLocale } from '../strings'
 import styles from './GuessPage.module.css'
 
 const HORIZON = 10
@@ -22,12 +22,6 @@ function newRound(rand: () => number): GameRound | null {
   return round && { ...round, dataset }
 }
 
-const monthYear = new Intl.DateTimeFormat('en', {
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
 export interface GuessPageProps {
   /** Delay between revealed candles in ms. 0 reveals at once (tests, reduced motion). */
   revealMs?: number
@@ -36,6 +30,11 @@ export interface GuessPageProps {
 
 export function GuessPage({ revealMs, rand = Math.random }: GuessPageProps) {
   const { progress, update } = useProgress()
+  const { t, locale } = useLocale()
+  const monthYear = useMemo(
+    () => new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }),
+    [locale],
+  )
   const [round, setRound] = useState<GameRound | null>(() => newRound(rand))
   const [guess, setGuess] = useState<Direction | null>(null)
   const [shown, setShown] = useState(0)
@@ -88,7 +87,7 @@ export function GuessPage({ revealMs, rand = Math.random }: GuessPageProps) {
       ] as ChartMarker[],
       lines: [{ price: last.close, label: '' }] as ChartLine[],
     }
-  }, [round, shown])
+  }, [round, shown, t])
 
   const g = progress.guess
   const accuracy = g.played ? Math.round((g.correct / g.played) * 100) : 0
@@ -135,7 +134,12 @@ export function GuessPage({ revealMs, rand = Math.random }: GuessPageProps) {
               {right ? t.guess.correct : t.guess.wrong}
             </strong>
             <p>
-              {t.guess.result(guess === 'up' ? t.guess.up : t.guess.down, pct, round.change >= 0)}
+              {t.guess.result(
+                guess === 'up' ? t.guess.up : t.guess.down,
+                pct,
+                round.change >= 0,
+                HORIZON,
+              )}
             </p>
             <p className="muted">
               {t.guess.revealed(

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { useProgress } from '../storage/ProgressContext'
-import { t } from '../strings'
+import { useLocale } from '../strings'
 import styles from './DisclaimerGate.module.css'
 
 /** First-run notice. Shown until the user accepts; acceptance is stored with progress. */
 export function DisclaimerGate() {
   const { progress, update } = useProgress()
+  const { t } = useLocale()
   const ref = useRef<HTMLDialogElement>(null)
   const open = !progress.disclaimerAccepted
 

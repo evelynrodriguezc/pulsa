@@ -17,4 +17,23 @@ describe('lessons content', () => {
       for (const m of chart.markers ?? []) expect(times.has(m.time)).toBe(true)
     }
   })
+
+  test.each(lessons.map((l) => [l.id, l] as const))(
+    '%s has Spanish for every text',
+    (_id, lesson) => {
+      const texts = [
+        lesson.title,
+        lesson.summary,
+        ...lesson.steps.flatMap((s) => [s.title, s.body]),
+        lesson.quiz.question,
+        lesson.quiz.explanation,
+        ...lesson.quiz.options,
+      ]
+      for (const tx of texts) {
+        expect(tx.en.trim()).not.toBe('')
+        expect(tx.es.trim()).not.toBe('')
+        expect(tx.es).not.toBe(tx.en)
+      }
+    },
+  )
 })

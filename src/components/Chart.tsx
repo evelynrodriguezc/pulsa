@@ -13,6 +13,7 @@ import {
 } from 'lightweight-charts'
 import { useEffect, useRef } from 'react'
 import type { Candle } from '../data/types'
+import { useLocale } from '../strings'
 import { usePrefersDark } from './usePrefersDark'
 import styles from './Chart.module.css'
 
@@ -81,6 +82,7 @@ export function Chart({
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null)
   const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null)
   const dark = usePrefersDark()
+  const { locale } = useLocale()
   const colors = dark ? palette.dark : palette.light
 
   // Create the chart once.
@@ -124,6 +126,11 @@ export function Chart({
       wickDownColor: colors.down,
     })
   }, [colors])
+
+  // Month names on the time axis follow the app language.
+  useEffect(() => {
+    chartRef.current?.applyOptions({ localization: { locale } })
+  }, [locale])
 
   useEffect(() => {
     chartRef.current?.timeScale().applyOptions({ visible: !hideTime })

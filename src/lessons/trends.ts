@@ -1,5 +1,5 @@
 import { candlesFromPath } from '../data/path'
-import { at, type Lesson } from './types'
+import { at, L, type Lesson } from './types'
 
 const up = candlesFromPath(
   [
@@ -55,63 +55,130 @@ const quiz = candlesFromPath(
 
 export const trends: Lesson = {
   id: 'trends',
-  title: 'Trends',
-  summary: 'Spot uptrends, downtrends and ranges using highs and lows.',
+  title: L('Trends', 'Tendencias'),
+  summary: L(
+    'Spot uptrends, downtrends and ranges using highs and lows.',
+    'Identifica tendencias alcistas, bajistas y rangos usando máximos y mínimos.',
+  ),
   steps: [
     {
-      title: 'Uptrend: higher highs, higher lows',
-      body: 'Price rarely moves in a straight line. In an uptrend each push up reaches a higher high, and each pullback stops at a higher low than the one before.',
+      title: L(
+        'Uptrend: higher highs, higher lows',
+        'Tendencia alcista: máximos y mínimos más altos',
+      ),
+      body: L(
+        'Price rarely moves in a straight line. In an uptrend each push up reaches a higher high, and each pullback stops at a higher low than the one before.',
+        'El precio casi nunca se mueve en línea recta. En una tendencia alcista cada impulso llega a un máximo más alto, y cada retroceso se detiene en un mínimo más alto que el anterior.',
+      ),
       chart: {
         candles: up,
         markers: [
-          { time: at(up, 8), position: 'aboveBar', text: 'High', color: 'up' },
-          { time: at(up, 13), position: 'belowBar', text: 'Low', color: 'up' },
-          { time: at(up, 22), position: 'aboveBar', text: 'Higher high', color: 'up' },
-          { time: at(up, 27), position: 'belowBar', text: 'Higher low', color: 'up' },
-          { time: at(up, 36), position: 'aboveBar', text: 'Higher high', color: 'up' },
+          { time: at(up, 8), position: 'aboveBar', text: L('High', 'Máximo'), color: 'up' },
+          { time: at(up, 13), position: 'belowBar', text: L('Low', 'Mínimo'), color: 'up' },
+          {
+            time: at(up, 22),
+            position: 'aboveBar',
+            text: L('Higher high', 'Máx. más alto'),
+            color: 'up',
+          },
+          {
+            time: at(up, 27),
+            position: 'belowBar',
+            text: L('Higher low', 'Mín. más alto'),
+            color: 'up',
+          },
+          {
+            time: at(up, 36),
+            position: 'aboveBar',
+            text: L('Higher high', 'Máx. más alto'),
+            color: 'up',
+          },
         ],
       },
     },
     {
-      title: 'Downtrend: lower highs, lower lows',
-      body: 'The mirror image. Each drop makes a lower low, and each bounce fails at a lower high. As long as that sequence holds, the trend is down.',
+      title: L(
+        'Downtrend: lower highs, lower lows',
+        'Tendencia bajista: máximos y mínimos más bajos',
+      ),
+      body: L(
+        'The mirror image. Each drop makes a lower low, and each bounce fails at a lower high. As long as that sequence holds, the trend is down.',
+        'Es la imagen inversa. Cada caída marca un mínimo más bajo y cada rebote fracasa en un máximo más bajo. Mientras esa secuencia se mantenga, la tendencia es bajista.',
+      ),
       chart: {
         candles: down,
         markers: [
-          { time: at(down, 8), position: 'belowBar', text: 'Low', color: 'down' },
-          { time: at(down, 13), position: 'aboveBar', text: 'Lower high', color: 'down' },
-          { time: at(down, 22), position: 'belowBar', text: 'Lower low', color: 'down' },
-          { time: at(down, 27), position: 'aboveBar', text: 'Lower high', color: 'down' },
-          { time: at(down, 36), position: 'belowBar', text: 'Lower low', color: 'down' },
+          { time: at(down, 8), position: 'belowBar', text: L('Low', 'Mínimo'), color: 'down' },
+          {
+            time: at(down, 13),
+            position: 'aboveBar',
+            text: L('Lower high', 'Máx. más bajo'),
+            color: 'down',
+          },
+          {
+            time: at(down, 22),
+            position: 'belowBar',
+            text: L('Lower low', 'Mín. más bajo'),
+            color: 'down',
+          },
+          {
+            time: at(down, 27),
+            position: 'aboveBar',
+            text: L('Lower high', 'Máx. más bajo'),
+            color: 'down',
+          },
+          {
+            time: at(down, 36),
+            position: 'belowBar',
+            text: L('Lower low', 'Mín. más bajo'),
+            color: 'down',
+          },
         ],
       },
     },
     {
-      title: 'Range: no clear direction',
-      body: 'When highs and lows stay at roughly the same levels, the market is ranging (moving sideways). Trend-following ideas work poorly here.',
+      title: L('Range: no clear direction', 'Rango: sin dirección clara'),
+      body: L(
+        'When highs and lows stay at roughly the same levels, the market is ranging (moving sideways). Trend-following ideas work poorly here.',
+        'Cuando máximos y mínimos se quedan en niveles parecidos, el mercado está en rango (lateral). Las ideas de seguir la tendencia funcionan mal aquí.',
+      ),
       chart: {
         candles: side,
         lines: [
-          { price: 110, label: 'Range high' },
-          { price: 100, label: 'Range low' },
+          { price: 110, label: L('Range high', 'Techo del rango') },
+          { price: 100, label: L('Range low', 'Suelo del rango') },
         ],
       },
     },
     {
-      title: 'A trend ends when the sequence breaks',
-      body: 'In an uptrend, the first warning is a pullback that falls below the last higher low. It does not guarantee a reversal, but the uptrend structure is broken.',
+      title: L(
+        'A trend ends when the sequence breaks',
+        'Una tendencia termina cuando se rompe la secuencia',
+      ),
+      body: L(
+        'In an uptrend, the first warning is a pullback that falls below the last higher low. It does not guarantee a reversal, but the uptrend structure is broken.',
+        'En una tendencia alcista, el primer aviso es un retroceso que cae por debajo del último mínimo más alto. No garantiza un giro, pero la estructura alcista se rompe.',
+      ),
       chart: {
         candles: up,
-        lines: [{ price: 115, label: 'Last higher low', color: 'down' }],
+        lines: [
+          { price: 115, label: L('Last higher low', 'Último mínimo más alto'), color: 'down' },
+        ],
       },
     },
   ],
   quiz: {
-    question: 'What kind of market is this?',
+    question: L('What kind of market is this?', '¿Qué tipo de mercado es este?'),
     chart: { candles: quiz },
-    options: ['Uptrend', 'Downtrend', 'Range'],
+    options: [
+      L('Uptrend', 'Tendencia alcista'),
+      L('Downtrend', 'Tendencia bajista'),
+      L('Range', 'Rango'),
+    ],
     answer: 1,
-    explanation:
+    explanation: L(
       'Each bounce peaks lower than the previous one and each drop goes deeper: lower highs and lower lows.',
+      'Cada rebote llega más abajo que el anterior y cada caída va más profundo: máximos y mínimos más bajos.',
+    ),
   },
 }

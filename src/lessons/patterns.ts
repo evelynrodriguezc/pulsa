@@ -1,5 +1,5 @@
 import { candlesFromPath } from '../data/path'
-import { at, type Lesson } from './types'
+import { at, L, type Lesson } from './types'
 
 const doubleTop = candlesFromPath(
   [
@@ -80,81 +80,148 @@ const quiz = candlesFromPath(
 
 export const patterns: Lesson = {
   id: 'patterns',
-  title: 'Basic chart patterns',
-  summary: 'Five classic shapes: double top and bottom, head and shoulders, flag, triangle.',
+  title: L('Basic chart patterns', 'Patrones básicos'),
+  summary: L(
+    'Five classic shapes: double top and bottom, head and shoulders, flag, triangle.',
+    'Cinco formas clásicas: doble techo y doble suelo, hombro-cabeza-hombro, bandera y triángulo.',
+  ),
   steps: [
     {
-      title: 'Double top',
-      body: 'Price hits roughly the same high twice and fails both times. The low between the two peaks is the neckline. A close below it suggests the uptrend is over.',
+      title: L('Double top', 'Doble techo'),
+      body: L(
+        'Price hits roughly the same high twice and fails both times. The low between the two peaks is the neckline. A close below it suggests the uptrend is over.',
+        'El precio toca dos veces más o menos el mismo máximo y fracasa las dos. El mínimo entre ambos picos es la línea de cuello. Un cierre por debajo sugiere que la tendencia alcista terminó.',
+      ),
       chart: {
         candles: doubleTop,
-        lines: [{ price: 91, label: 'Neckline', color: 'down' }],
+        lines: [{ price: 91, label: L('Neckline', 'Línea de cuello'), color: 'down' }],
         markers: [
-          { time: at(doubleTop, 12), position: 'aboveBar', text: 'Top 1', color: 'down' },
-          { time: at(doubleTop, 25), position: 'aboveBar', text: 'Top 2', color: 'down' },
+          {
+            time: at(doubleTop, 12),
+            position: 'aboveBar',
+            text: L('Top 1', 'Techo 1'),
+            color: 'down',
+          },
+          {
+            time: at(doubleTop, 25),
+            position: 'aboveBar',
+            text: L('Top 2', 'Techo 2'),
+            color: 'down',
+          },
         ],
       },
     },
     {
-      title: 'Double bottom',
-      body: 'The mirror image: two lows at about the same level, then a break above the high between them. Sellers failed twice to push lower.',
+      title: L('Double bottom', 'Doble suelo'),
+      body: L(
+        'The mirror image: two lows at about the same level, then a break above the high between them. Sellers failed twice to push lower.',
+        'La imagen inversa: dos mínimos casi al mismo nivel y luego una ruptura por encima del máximo entre ellos. Los vendedores fracasaron dos veces en bajar más.',
+      ),
       chart: {
         candles: doubleBottom,
-        lines: [{ price: 109, label: 'Neckline', color: 'up' }],
+        lines: [{ price: 109, label: L('Neckline', 'Línea de cuello'), color: 'up' }],
         markers: [
-          { time: at(doubleBottom, 12), position: 'belowBar', text: 'Bottom 1', color: 'up' },
-          { time: at(doubleBottom, 25), position: 'belowBar', text: 'Bottom 2', color: 'up' },
+          {
+            time: at(doubleBottom, 12),
+            position: 'belowBar',
+            text: L('Bottom 1', 'Suelo 1'),
+            color: 'up',
+          },
+          {
+            time: at(doubleBottom, 25),
+            position: 'belowBar',
+            text: L('Bottom 2', 'Suelo 2'),
+            color: 'up',
+          },
         ],
       },
     },
     {
-      title: 'Head and shoulders',
-      body: 'Three peaks: a higher one (the head) between two lower ones (the shoulders). The lows between them form the neckline. Breaking it often ends an uptrend.',
+      title: L('Head and shoulders', 'Hombro-cabeza-hombro'),
+      body: L(
+        'Three peaks: a higher one (the head) between two lower ones (the shoulders). The lows between them form the neckline. Breaking it often ends an uptrend.',
+        'Tres picos: uno más alto (la cabeza) entre dos más bajos (los hombros). Los mínimos entre ellos forman la línea de cuello. Romperla suele terminar una tendencia alcista.',
+      ),
       chart: {
         candles: headShoulders,
-        lines: [{ price: 90, label: 'Neckline', color: 'down' }],
+        lines: [{ price: 90, label: L('Neckline', 'Línea de cuello'), color: 'down' }],
         markers: [
-          { time: at(headShoulders, 8), position: 'aboveBar', text: 'Shoulder' },
-          { time: at(headShoulders, 19), position: 'aboveBar', text: 'Head' },
-          { time: at(headShoulders, 30), position: 'aboveBar', text: 'Shoulder' },
+          { time: at(headShoulders, 8), position: 'aboveBar', text: L('Shoulder', 'Hombro') },
+          { time: at(headShoulders, 19), position: 'aboveBar', text: L('Head', 'Cabeza') },
+          { time: at(headShoulders, 30), position: 'aboveBar', text: L('Shoulder', 'Hombro') },
         ],
       },
     },
     {
-      title: 'Bull flag',
-      body: 'A sharp move up (the pole) followed by a short, shallow drift down (the flag). It is a pause, not a reversal. A break above the flag suggests the move continues.',
+      title: L('Bull flag', 'Bandera alcista'),
+      body: L(
+        'A sharp move up (the pole) followed by a short, shallow drift down (the flag). It is a pause, not a reversal. A break above the flag suggests the move continues.',
+        'Una subida fuerte (el mástil) seguida de una caída corta y suave (la bandera). Es una pausa, no un giro. Una ruptura por encima de la bandera sugiere que el movimiento continúa.',
+      ),
       chart: {
         candles: bullFlag,
         markers: [
-          { time: at(bullFlag, 8), position: 'aboveBar', text: 'Pole top', color: 'up' },
-          { time: at(bullFlag, 21), position: 'belowBar', text: 'Breakout', color: 'up' },
+          {
+            time: at(bullFlag, 8),
+            position: 'aboveBar',
+            text: L('Pole top', 'Fin del mástil'),
+            color: 'up',
+          },
+          {
+            time: at(bullFlag, 21),
+            position: 'belowBar',
+            text: L('Breakout', 'Ruptura'),
+            color: 'up',
+          },
         ],
       },
     },
     {
-      title: 'Ascending triangle',
-      body: 'Flat resistance on top, rising lows underneath. Buyers keep stepping in higher, squeezing price against the ceiling. A close above resistance is the breakout.',
+      title: L('Ascending triangle', 'Triángulo ascendente'),
+      body: L(
+        'Flat resistance on top, rising lows underneath. Buyers keep stepping in higher, squeezing price against the ceiling. A close above resistance is the breakout.',
+        'Resistencia plana arriba y mínimos crecientes abajo. Los compradores entran cada vez más arriba y aprietan el precio contra el techo. Un cierre por encima de la resistencia es la ruptura.',
+      ),
       chart: {
         candles: ascTriangle,
-        lines: [{ price: 100, label: 'Flat resistance', color: 'down' }],
+        lines: [{ price: 100, label: L('Flat resistance', 'Resistencia plana'), color: 'down' }],
         markers: [
-          { time: at(ascTriangle, 11), position: 'belowBar', text: 'Higher low', color: 'up' },
-          { time: at(ascTriangle, 20), position: 'belowBar', text: 'Higher low', color: 'up' },
+          {
+            time: at(ascTriangle, 11),
+            position: 'belowBar',
+            text: L('Higher low', 'Mín. más alto'),
+            color: 'up',
+          },
+          {
+            time: at(ascTriangle, 20),
+            position: 'belowBar',
+            text: L('Higher low', 'Mín. más alto'),
+            color: 'up',
+          },
         ],
       },
     },
     {
-      title: 'Patterns are probabilities',
-      body: 'No pattern works every time. Wait for confirmation (a close through the neckline or resistance) and remember that a failed pattern is information too.',
+      title: L('Patterns are probabilities', 'Los patrones son probabilidades'),
+      body: L(
+        'No pattern works every time. Wait for confirmation (a close through the neckline or resistance) and remember that a failed pattern is information too.',
+        'Ningún patrón funciona siempre. Espera confirmación (un cierre a través de la línea de cuello o la resistencia) y recuerda que un patrón fallido también es información.',
+      ),
       chart: { candles: doubleTop },
     },
   ],
   quiz: {
-    question: 'Which pattern is forming here?',
+    question: L('Which pattern is forming here?', '¿Qué patrón se está formando aquí?'),
     chart: { candles: quiz },
-    options: ['Double bottom', 'Head and shoulders', 'Bull flag'],
+    options: [
+      L('Double bottom', 'Doble suelo'),
+      L('Head and shoulders', 'Hombro-cabeza-hombro'),
+      L('Bull flag', 'Bandera alcista'),
+    ],
     answer: 0,
-    explanation:
+    explanation: L(
       'Two lows near 120 with a bounce to about 131 in between. A close above 131 would confirm the double bottom.',
+      'Dos mínimos cerca de 120 con un rebote hasta unos 131 en medio. Un cierre por encima de 131 confirmaría el doble suelo.',
+    ),
   },
 }
